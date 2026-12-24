@@ -1,0 +1,1332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campaign Budget Simulator · Email experiment</title>
+<style>
+:root{--ink:#142f2e;--muted:#526963;--green:#006959;--line:#d9e2dc;--mint:#d9f3e7;--paper:#f6f7f3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+h1,h2,h3,p{margin:0}
+h1,.number{font:normal clamp(36px,4.4vw,64px)/1.06 Georgia,serif;letter-spacing:-.045em}
+h2{font-size:21px;letter-spacing:-.025em;line-height:1.25}
+h3{font-size:16px}
+button,a{font:inherit;cursor:pointer;color:var(--green);font-weight:600;text-underline-offset:4px}
+button{background:none;border:0;padding:0}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #db802e;outline-offset:3px}
+header{background:white;border-bottom:1px solid var(--line)}
+.wrap{max-width:1192px;width:92%;margin:auto}
+header .wrap,.brand,nav,.line,.next,.source,.primary{display:flex;align-items:center}
+header .wrap,.line{justify-content:space-between;gap:18px}
+.brand{font-size:18px;gap:11px;letter-spacing:-.55px;font-weight:700}
+nav{gap:28px}
+nav button{font-size:15px;color:var(--muted);padding:25px 0;border-bottom:3px solid transparent}
+nav button[aria-pressed=true]{color:var(--green);border-color:var(--green)}
+.source,.primary{border-radius:9px;gap:9px;padding:10px 16px;font-size:14px;justify-content:center}
+.source{border:1px solid #bdcdc5;color:var(--ink)}
+.primary{background:var(--green);color:white}
+button:hover{filter:brightness(.84)}
+main{padding:clamp(28px,4vw,58px) 0 32px}
+.kicker{color:var(--green);text-transform:uppercase;letter-spacing:1.8px;font-size:12px;font-weight:700;margin-bottom:13px}
+.intro{color:var(--muted);max-width:790px;margin-top:16px;font-size:18px}
+.grid{display:grid;grid-template-columns:1.9fr 1fr;gap:20px;margin:30px 0 20px}
+.card,details,dialog{background:white;border:1px solid var(--line);border-radius:18px;color:inherit}
+.card,dialog{padding:clamp(20px,2.5vw,34px)}
+.sub,small,.label{color:var(--muted);font-size:14px}
+.sub{margin-top:7px}
+.chart{margin:30px 0}
+.chart .line{margin-bottom:9px;align-items:baseline}
+.line strong{font-size:19px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.track{background:#edf1ee;border-radius:5px;overflow:hidden}
+.bar{height:20px;background:#07836f;border-radius:5px}
+.chart:nth-child(3) .bar{background:#8a9d9a}
+.chart:nth-child(5) .bar{background:#76bda6}
+.note{background:#103e38;color:white;border:0;display:flex;flex-direction:column;align-items:flex-start;gap:17px}
+.note h2{font:normal 32px/1.14 Georgia,serif}
+.note p{color:#e0f1ea}
+.note .kicker{color:#b1e7cb;margin:0}
+.note button{color:#113d35;background:#c4f0c7;margin-top:auto;width:100%}
+.number{color:#c4f0c7}
+.budgets{display:flex;gap:5px;border-radius:11px;background:#e7ede8;padding:5px;flex-wrap:wrap}
+.budgets button{flex:1;color:var(--ink);padding:9px 14px;border-radius:7px}
+.budgets [aria-pressed=true]{color:white;background:var(--green)}
+.budgetline{margin-top:26px;flex-wrap:wrap}
+.budgetline strong{font-size:23px;letter-spacing:-.6px}
+table{border-collapse:collapse;width:100%;margin-top:14px;text-align:left;font-size:15px;font-variant-numeric:tabular-nums}
+td,th{padding:14px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:13px}
+td:first-child,th:first-child{padding-left:0}
+td:nth-child(2){font-weight:700}
+td:last-child,th:last-child{text-align:right}
+.flag{background:#e3f6ed;color:#14644c;display:inline-block;padding:3px 8px;border-radius:6px;font-size:12px;font-weight:600}
+.warn{background:#ffedcd;color:#854500}
+.zero{margin-top:20px;font-size:14px}
+details{padding:16px 23px;margin-top:14px}
+summary{cursor:pointer;font-weight:600}
+details p,dialog p,dialog h3{margin-top:14px}
+.next{gap:18px;justify-content:space-between;flex-wrap:wrap;margin-top:30px}
+footer{border-top:1px solid var(--line);padding:18px 0 30px;font-size:14px;color:var(--muted)}
+footer button{text-decoration:underline}
+dialog{max-width:620px;width:92%;max-height:90vh}
+dialog::backdrop{background:#0e2625aa}
+code{font-size:13px;overflow-wrap:anywhere}
+#close{font-size:24px;line-height:1;padding:6px}
+.method{border-top:1px solid var(--line);margin-top:17px;padding-top:17px}
+aside a{color:white}
+@media(max-width:850px){
+header .wrap{flex-wrap:wrap;padding-top:15px;gap:12px}
+nav{order:3;width:100%;justify-content:space-between;gap:5px}
+nav button{padding:10px 0}
+.grid{grid-template-columns:1fr}
+.line{gap:8px}
+}
+@media(max-width:560px){
+.brand{font-size:15px;gap:6px;max-width:182px;line-height:1.2}
+.source{padding:8px 10px;font-size:13px}
+.budgets{width:100%;gap:2px}
+.budgets button{padding:9px 4px}
+.card{padding:18px}
+table,tbody{display:block}
+thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+tr{display:grid;grid-template-columns:1fr auto;gap:4px;padding:12px 0;border-bottom:1px solid var(--line)}
+td,th{padding:0;border:0}
+td:first-child,td:nth-child(2){font-weight:700}
+td:nth-child(3){font-size:13px;color:var(--muted)}
+td:nth-child(3)::before{content:"95% range · "}
+main .card{min-width:0}
+.note{grid-row:1}
+.note .number{font-size:48px}
+.grid:has(.chart) .note{grid-row:auto}
+.flag{padding:2px 4px;font-size:11px}
+.chart .line{display:grid;grid-template-columns:1fr auto}
+.chart small{grid-column:1/-1;grid-row:2}
+.intro{font-size:16px}
+footer.line{align-items:flex-start;flex-direction:column}
+}
+@media print{header,footer,.next,button,dialog{display:none!important}.grid{display:block}.card{break-inside:avoid;margin-bottom:14px}.note{background:white;color:black;border:1px solid #ccc}.note *{color:black!important}body{background:white}}
+h1:focus{outline:none}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#006959"/><path d="M8 13h24v16H8z M8 13l12 9 12-9" stroke="white" stroke-width="2" fill="none" stroke-linejoin="round"/><circle cx="31" cy="12" r="5" fill="#c4f0c7" stroke="#006959" stroke-width="2"/></svg>Campaign Budget Simulator</div>
+<nav aria-label="Walkthrough"><button data-page="experiment">Experiment</button><button data-page="budget">Send budget</button><button data-page="decision">Decision</button></nav>
+<button class="source" data-source><svg width="16" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><ellipse cx="9" cy="4" rx="7" ry="2.6"/><path d="M2 4v10a7 2.6 0 0014 0V4M2 9a7 2.6 0 0014 0"/></svg>Data source</button>
+</div></header>
+<main class="wrap" id="view"></main>
+<footer class="wrap line"><span>Kevin Hillstrom · MineThatData · 2008 randomized email experiment</span><button data-source>Where did the data come from?</button></footer>
+<dialog aria-labelledby="origin"><div class="line"><h2 id="origin">Where did the data come from?</h2><button id="close" aria-label="Close">×</button></div>
+<p>On March 20, 2008, Kevin Hillstrom published the MineThatData email analytics challenge. It included a CSV with 64,000 customers who had bought something in the previous year.</p>
+<p><a id="publisher" target="_blank" rel="noopener noreferrer">Open Hillstrom’s original post and dataset link ↗</a></p>
+<h3>What did the retailer record?</h3>
+<p>Each row describes a customer’s earlier shopping activity, their randomly assigned email group, and whether they visited or purchased and how much they spent over the next two weeks. The CSV has no customer ID. We kept identical rows because different people can share the same recorded details.</p>
+<h3>What did this project add?</h3>
+<p>We checked the CSV against its recorded fingerprint, kept all 64,000 records and compared each email to no email. Then we used the men’s email and control groups to simulate five send limits. The original experiment tested the messages. This project uses those results to estimate how three ways of choosing recipients might perform.</p>
+<p>These pages use aggregate results. The original customer records stay on the analyst’s computer.</p>
+<details><summary>Check the original CSV fingerprint</summary><p>SHA-256 of the file used for this analysis</p><code id="fingerprint"></code></details>
+</dialog>
+<script id="evidence" type="application/json">
+{
+  "source": "https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html?m=0",
+  "fingerprint": "0e5893329d8b93cefecc571777672028290ab69865718020c78c7284f291aece",
+  "history": [
+    {
+      "schema_version": "1",
+      "evidence_id": "exp:mens_email:conversion_lift_pp",
+      "campaign": "mens_email",
+      "reference_arm": "control",
+      "population": "full_experiment",
+      "metric": "conversion_lift_pp",
+      "confidence_level": "0.95",
+      "interval_method": "newcombe_wilson_method_10",
+      "n_email": "21307",
+      "n_control": "21306",
+      "conversions_email": "267",
+      "conversions_control": "122",
+      "conversion_rate_email": "0.01253109306800582",
+      "conversion_rate_control": "0.005726086548390125",
+      "estimate": "0.6805006519615695",
+      "ci_lower": "0.5014344671481532",
+      "ci_upper": "0.8640723396917827"
+    },
+    {
+      "schema_version": "1",
+      "evidence_id": "exp:womens_email:conversion_lift_pp",
+      "campaign": "womens_email",
+      "reference_arm": "control",
+      "population": "full_experiment",
+      "metric": "conversion_lift_pp",
+      "confidence_level": "0.95",
+      "interval_method": "newcombe_wilson_method_10",
+      "n_email": "21387",
+      "n_control": "21306",
+      "conversions_email": "189",
+      "conversions_control": "122",
+      "conversion_rate_email": "0.008837144059475383",
+      "conversion_rate_control": "0.005726086548390125",
+      "estimate": "0.3111057511085258",
+      "ci_lower": "0.15016571318770086",
+      "ci_upper": "0.474547131367293"
+    }
+  ],
+  "budgets": {
+    "10": {
+      "action": "withhold_rollout",
+      "rows": [
+        {
+          "evidence_id": "pol:mens_email:10:uplift:no_send",
+          "population": "holdout_mens_email_control",
+          "metric": "incremental_purchases_per_1000_eligible",
+          "interval_method": "neyman_paired_normal",
+          "inference_status": "sparse",
+          "fields": {
+            "budget_pct": 10,
+            "realized_send_pct": "9.99530736743313",
+            "send_count": 852,
+            "n_eligible": 8524,
+            "n_email": 4262,
+            "n_control": 4262,
+            "confidence_level": "0.95",
+            "estimate": "1.1731581417175034",
+            "ci_lower": "-0.20565880277340576",
+            "ci_upper": "2.5519750862084125"
+          },
+          "units": {
+            "budget_pct": "percent",
+            "realized_send_pct": "percent",
+            "send_count": "customers",
+            "n_eligible": "customers",
+            "n_email": "customers",
+            "n_control": "customers",
+            "confidence_level": "fraction",
+            "estimate": "purchases_per_1000_eligible",
+            "ci_lower": "purchases_per_1000_eligible",
+            "ci_upper": "purchases_per_1000_eligible"
+          },
+          "policy": "uplift",
+          "comparator": "no_send"
+        },
+        {
+          "evidence_id": "pol:mens_email:10:recency:no_send",
+          "population": "holdout_mens_email_control",
+          "metric": "incremental_purchases_per_1000_eligible",
+          "interval_method": "neyman_paired_normal",
+          "inference_status": "ok",
+          "fields": {
+            "budget_pct": 10,
+            "realized_send_pct": "9.99530736743313",
+            "send_count": 852,
+            "n_eligible": 8524,
+            "n_email": 4262,
+            "n_control": 4262,
+            "confidence_level": "0.95",
+            "estimate": "0.4692632566870014",
+            "ci_lower": "-1.4799400942925836",
+            "ci_upper": "2.4184666076665864"
+          },
+          "units": {
+            "budget_pct": "percent",
+            "realized_send_pct": "percent",
+            "send_count": "customers",
+            "n_eligible": "customers",
+            "n_email": "customers",
+            "n_control": "customers",
+            "confidence_level": "fraction",
+            "estimate": "purchases_per_1000_eligible",
+            "ci_lower": "purchases_per_1000_eligible",
+            "ci_upper": "purchases_per_1000_eligible"
+          },
+          "policy": "recency",
+          "comparator": "no_send"
+        },
+        {
+          "evidence_id": "pol:mens_email:10:random:no_send",
+          "population": "holdout_mens_email_control",
+          "metric": "incremental_purchases_per_1000_eligible",
+          "interval_method": "neyman_paired_normal",
+          "inference_status": "sparse",
+          "fields": {
+            "budget_pct": 10,
+            "realized_send_pct": "9.99530736743313",
+            "send_count": 852,
+            "n_eligible": 8524,
+            "n_email": 4262,
+            "n_control": 4262,
+            "confidence_level": "0.95",
+            "estimate": "0.4692632566870014",
+            "ci_lower": "-0.4503139235447056",
+            "ci_upper": "1.3888404369187084"
+          },
+          "units": {
+            "budget_pct": "percent",
+            "realized_send_pct": "percent",
+            "send_count": "customers",
+            "n_eligible": "customers",
+            "n_email": "customers",
+            "n_control": "customers",
+            "confidence_level": "fraction",
+            "estimate": "purchases_per_1000_eligible",
+            "ci_lower": "purchases_per_1000_eligible",
+            "ci_upper": "purchases_per_1000_eligible"
+          },
+          "policy": "random",
+          "comparator": "no_send"
+        },
+        {
+          "evidence_id": "pol:mens_email:10:uplift:recency",
+          "population": "holdout_mens_email_control",
+          "metric": "incremental_purchases_per_1000_eligible",
+          "interval_method": "neyman_paired_normal",
+          "inference_status": "ok",
+          "fields": {
+            "budget_pct": 10,
+            "realized_send_pct": "9.99530736743313",
+            "send_count": 852,
+            "n_eligible": 8524,
+            "n_email": 4262,
+            "n_control": 4262,
+            "confidence_level": "0.95",
+            "estimate": "0.7038948850305021",
+            "ci_lower": "-1.3003080695790123",
+            "ci_upper": "2.7080978396400166"
+          },
+          "units": {
+            "budget_pct": "percent",
+            "realized_send_pct": "percent",
+            "send_count": "customers",
+            "n_eligible": "customers",
+            "n_email": "customers",
+            "n_control": "customers",
+            "confidence_level": "fraction",
+            "estimate": "purchases_per_1000_eligible",
+            "ci_lower": "purchases_per_1000_eligible",
+            "ci_upper": "purchases_per_1000_eligible"
+          },
+          "policy": "uplift",
+          "comparator": "recency"
+        },
+        {
+          "evidence_id": "pol:mens_email:10:uplift:random",
+          "population": "holdout_mens_email_control",
+          "metric": "incremental_purchases_per_1000_eligible",
+          "interval_method": "neyman_paired_normal",
+          "inference_status": "sparse",
+          "fields": {
+            "budget_pct": 10,
+            "realized_send_pct": "9.99530736743313",
+            "send_count": 852,
+            "n_eligible": 8524,
+            "n_email": 4262,
+            "n_control": 4262,
+            "confidence_level": "0.95",
+            "estimate": "0.703894885030502",
+            "ci_lower": "-0.9541284584994455",
+            "ci_upper": "2.3619182285604494"
+          },
+          "units": {
+            "budget_pct": "percent",
+            "realized_send_pct": "percent",
+            "send_count": "customers",
+            "n_eligible": "customers",
+            "n_email": "customers",
+            "n_control": "customers",
+            "confidence_level": "fraction",
+            "estimate": "purchases_per_1000_eligible",
+            "ci_lower": "purchases_per_1000_eligible",
+            "ci_upper": "purchases_per_1000_eligible"
+          },
+          "policy": "uplift",
+          "comparator": "random"
+        },
+        {
+          "evidence_id": "pol:mens_email:10:recency:random",
+          "population": "holdout_mens_email_control",
+          "metric": "incremental_purchases_per_1000_eligible",
+          "interval_method": "neyman_paired_normal",
+          "inference_status": "ok",
+          "fields": {
+            "budget_pct": 10,
+            "realized_send_pct": "9.99530736743313",
+            "send_count": 852,
+            "n_eligible": 8524,
+            "n_email": 4262,
+            "n_control": 4262,
+            "confidence_level": "0.95",
+            "estimate": "0.0",
+            "ci_lower": "-2.1561047959146014",
+            "ci_upper": "2.1561047959146014"
+          },
+          "units": {
+            "budget_pct": "percent",
+            "realized_send_pct": "percent",
+            "send_count": "customers",
+            "n_eligible": "customers",
+            "n_email": "customers",
+            "n_control": "customers",
+            "confidence_level": "fraction",
+            "estimate": "purchases_per_1000_eligible",
+            "ci_lower": "purchases_per_1000_eligible",
+            "ci_upper": "purchases_per_1000_eligible"
+          },
+          "policy": "recency",
+          "comparator": "random"
+        }
+      ]
+    },
+    "20": {
+      "action": "withhold_rollout",
+      "rows": [
+        {
+          "evidence_id": "pol:mens_email:20:uplift:no_send",
+          "population": "holdout_mens_email_control",
+          "metric": "incremental_purchases_per_1000_eligible",
+          "interval_method": "neyman_paired_normal",
+          "inference_status": "ok",
+          "fields": {
+            "budget_pct": 20,
+            "realized_send_pct": "19.99061473486626",
+            "send_count": 1704,
+            "n_eligible": 8524,
+            "n_email": 4262,
+            "n_control": 4262,
+            "confidence_level": "0.95",
+            "estimate": "1.6424213984045046",
+            "ci_lower": "-0.35979947771129395",
+            "ci_upper": "3.644642274520303"
+          },
+          "units": {
+            "budget_pct": "percent",
+            "realized_send_pct": "percent",
+            "send_count": "customers",
+            "n_eligible": "customers",
+            "n_email": "customers",
+            "n_control": "customers",
+            "confidence_level": "fraction",
+            "estimate": "purchases_per_1000_eligible",
+            "ci_lower": "purchases_per_1000_eligible",
+            "ci_upper": "purchases_per_1000_eligible"
+          },
+          "policy": "uplift",
+          "comparator": "no_send"
+        },
+        {
+          "evidence_id": "pol:mens_email:20:recency:no_send",
+          "population": "holdout_mens_email_control",
+          "metric": "incremental_purchases_per_1000_eligible",
+          "interval_method": "neyman_paired_normal",
+          "inference_status": "ok",
+          "fields": {
+            "budget_pct": 20,
+            "realized_send_pct": "19.99061473486626",
+            "send_count": 1704,
+            "n_eligible": 8524,
+            "n_email": 4262,
+            "n_control": 4262,
+            "confidence_level": "0.95",
+            "estimate": "1.6424213984045049",
+            "ci_lower": "-0.6535565701519582",
+            "ci_upper": "3.9383993669609683"
+          },
+          "units": {
+            "budget_pct": "percent",
+            "realized_send_pct": "percent",
+            "send_count": "customers",
+            "n_eligible": "customers",
+            "n_email": "customers",
+            "n_control": "customers",
+            "confidence_level": "fraction",
+            "estimate": "purchases_per_1000_eligible",
+            "ci_lower": "purchases_per_1000_eligible",
+            "ci_upper": "purchases_per_1000_eligible"
+          },
+          "policy": "recency",
+          "comparator": "no_send"
+        },
+        {
+          "evidence_id": "pol:mens_email:20:random:no_send",
+          "population": "holdout_mens_email_control",
+          "metric": "incremental_purchases_per_1000_eligible",
+          "interval_method": "neyman_paired_normal",
+          "inference_status": "sparse",
+          "fields": {
+            "budget_pct": 20,
+            "realized_send_pct": "19.99061473486626",
+            "send_count": 1704,
+            "n_eligible": 8524,
+            "n_email": 4262,
+            "n_control": 4262,
+            "confidence_level": "0.95",
+            "estimate": "2.8155795401220085",
+            "ci_lower": "0.9785853335170993",
+            "ci_upper": "4.652573746726918"
+          },
+          "units": {
+            "budget_pct": "percent",
+            "realized_send_pct": "percent",
+            "send_count": "customers",
+            "n_eligible": "customers",
+            "n_email": "customers",
+            "n_control": "customers",
+            "confidence_level": "fraction",
+            "estimate": "purchases_per_1000_eligible",
+            "ci_lower": "purchases_per_1000_eligible",
+            "ci_upper": "purchases_per_1000_eligible"
+          },
+          "policy": "random",
+          "comparator": "no_send"
+        },
+        {
+          "evidence_id": "pol:mens_email:20:uplift:recency",
+          "population": "holdout_mens_email_control",
+          "metric": "incremental_purchases_per_1000_eligible",
+          "interval_method": "neyman_paired_normal",
+          "inference_status": "ok",
+          "fields": {
+            "budget_pct": 20,
+            "realized_send_pct": "19.99061473486626",
+            "send_count": 1704,
+            "n_eligible": 8524,
+            "n_email": 4262,
+            "n_control": 4262,
+            "confidence_level": "0.95",
+            "estimate": "0.0",
+            "ci_lower": "-2.6816252407171577",
+            "ci_upper": "2.6816252407171577"
+          },
+          "units": {
+            "budget_pct": "percent",
+            "realized_send_pct": "percent",
+            "send_count": "customers",
+            "n_eligible": "customers",
+            "n_email": "customers",
+            "n_control": "customers",
+            "confidence_level": "fraction",
+            "estimate": "purchases_per_1000_eligible",
+            "ci_lower": "purchases_per_1000_eligible",
+            "ci_upper": "purchases_per_1000_eligible"
+          },
+          "policy": "uplift",
+          "comparator": "recency"
+        },
+        {
+          "evidence_id": "pol:mens_email:20:uplift:random",
+          "population": "holdout_mens_email_control",
+          "metric": "incremental_purchases_per_1000_eligible",
+          "interval_method": "neyman_paired_normal",
+          "inference_status": "ok",
+          "fields": {
+            "budget_pct": 20,
+            "realized_send_pct": "19.99061473486626",
+            "send_count": 1704,
+            "n_eligible": 8524,
+            "n_email": 4262,
+            "n_control": 4262,
+            "confidence_level": "0.95",
+            "estimate": "-1.1731581417175034",
+            "ci_lower": "-3.6497516551810496",
+            "ci_upper": "1.303435371746043"
+          },
+          "units": {
+            "budget_pct": "percent",
+            "realized_send_pct": "percent",
+            "send_count": "customers",
+            "n_eligible": "customers",
+            "n_email": "customers",
+            "n_control": "customers",
+            "confidence_level": "fraction",
+            "estimate": "purchases_per_1000_eligible",
+            "ci_lower": "purchases_per_1000_eligible",
+            "ci_upper": "purchases_per_1000_eligible"
+          },
+          "policy": "uplift",
+          "comparator": "random"
+        },
+        {
+          "evidence_id": "pol:mens_email:20:recency:random",
+          "population": "holdout_mens_email_control",
+          "metric": "incremental_purchases_per_1000_eligible",
+          "interval_method": "neyman_paired_normal",
+          "inference_status": "ok",
+          "fields": {
+            "budget_pct": 20,
+            "realized_send_pct": "19.99061473486626",
+            "send_count": 1704,
+            "n_eligible": 8524,
+            "n_email": 4262,
+            "n_control": 4262,
+            "confidence_level": "0.95",
+            "estimate": "-1.1731581417175034",
+            "ci_lower": "-3.6493909044974098",
+            "ci_upper": "1.3030746210624027"
+          },
+          "units": {
+            "budget_pct": "percent",
+            "realized_send_pct": "percent",
+            "send_count": "customers",
+            "n_eligible": "customers",
+            "n_email": "customers",
+            "n_control": "customers",
+            "confidence_level": "fraction",
+            "estimate": "purchases_per_1000_eligible",
+            "ci_lower": "purchases_per_1000_eligible",
+            "ci_upper": "purchases_per_1000_eligible"
+          },
+          "policy": "recency",
+          "comparator": "random"
+        }
+      ]
+    },
+    "30": {
+      "action": "withhold_rollout",
+      "rows": [
+        {
+          "evidence_id": "pol:mens_email:30:uplift:no_send",
+          "population": "holdout_mens_email_control",
+          "metric": "incremental_purchases_per_1000_eligible",
+          "interval_method": "neyman_paired_normal",
+          "inference_status": "ok",
+          "fields": {
+            "budget_pct": 30,
+            "realized_send_pct": "29.997653683716564",
+            "send_count": 2557,
+            "n_eligible": 8524,
+            "n_email": 4262,
+            "n_control": 4262,
+            "confidence_level": "0.95",
+            "estimate": "2.1116846550915067",
+            "ci_lower": "-0.36045592077792654",
+            "ci_upper": "4.583825230960939"
+          },
+          "units": {
+            "budget_pct": "percent",
+            "realized_send_pct": "percent",
+            "send_count": "customers",
+            "n_eligible": "customers",
+            "n_email": "customers",
+            "n_control": "customers",
+            "confidence_level": "fraction",
+            "estimate": "purchases_per_1000_eligible",
+            "ci_lower": "purchases_per_1000_eligible",
+            "ci_upper": "purchases_per_1000_eligible"
+          },
+          "policy": "uplift",
+          "comparator": "no_send"
+        },
+        {
+          "evidence_id": "pol:mens_email:30:recency:no_send",
+          "population": "holdout_mens_email_control",
+          "metric": "incremental_purchases_per_1000_eligible",
+          "interval_method": "neyman_paired_normal",
+          "inference_status": "ok",
+          "fields": {
+            "budget_pct": 30,
+            "realized_send_pct": "29.997653683716564",
+            "send_count": 2557,
+            "n_eligible": 8524,
+            "n_email": 4262,
+            "n_control": 4262,
+            "confidence_level": "0.95",
+            "estimate": "1.8770530267480057",
+            "ci_lower": "-0.8763661394187789",
+            "ci_upper": "4.63047219291479"
+          },
+          "units": {
+            "budget_pct": "percent",
+            "realized_send_pct": "percent",
+            "send_count": "customers",
+            "n_eligible": "customers",
+            "n_email": "customers",
+            "n_control": "customers",
+            "confidence_level": "fraction",
+            "estimate": "purchases_per_1000_eligible",
+            "ci_lower": "purchases_per_1000_eligible",
+            "ci_upper": "purchases_per_1000_eligible"
+          },
+          "policy": "recency",
+          "comparator": "no_send"
+        },
+        {
+          "evidence_id": "pol:mens_email:30:random:no_send",
+          "population": "holdout_mens_email_control",
+          "metric": "incremental_purchases_per_1000_eligible",
+          "interval_method": "neyman_paired_normal",
+          "inference_status": "sparse",
+          "fields": {
+            "budget_pct": 30,
+            "realized_send_pct": "29.997653683716564",
+            "send_count": 2557,
+            "n_eligible": 8524,
+            "n_email": 4262,
+            "n_control": 4262,
+            "confidence_level": "0.95",
+            "estimate": "3.5194744251525107",
+            "ci_lower": "1.3180043895708702",
+            "ci_upper": "5.720944460734151"
+          },
+          "units": {
+            "budget_pct": "percent",
+            "realized_send_pct": "percent",
+            "send_count": "customers",
+            "n_eligible": "customers",
+            "n_email": "customers",
+            "n_control": "customers",
+            "confidence_level": "fraction",
+            "estimate": "purchases_per_1000_eligible",
+            "ci_lower": "purchases_per_1000_eligible",
+            "ci_upper": "purchases_per_1000_eligible"
+          },
+          "policy": "random",
+          "comparator": "no_send"
+        },
+        {
+          "evidence_id": "pol:mens_email:30:uplift:recency",
+          "population": "holdout_mens_email_control",
+          "metric": "incremental_purchases_per_1000_eligible",
+          "interval_method": "neyman_paired_normal",
+          "inference_status": "ok",
+          "fields": {
+            "budget_pct": 30,
+            "realized_send_pct": "29.997653683716564",
+            "send_count": 2557,
+            "n_eligible": 8524,
+            "n_email": 4262,
+            "n_control": 4262,
+            "confidence_level": "0.95",
+            "estimate": "0.23463162834350063",
+            "ci_lower": "-2.5627520404126956",
+            "ci_upper": "3.032015297099697"
+          },
+          "units": {
+            "budget_pct": "percent",
+            "realized_send_pct": "percent",
+            "send_count": "customers",
+            "n_eligible": "customers",
+            "n_email": "customers",
+            "n_control": "customers",
+            "confidence_level": "fraction",
+            "estimate": "purchases_per_1000_eligible",
+            "ci_lower": "purchases_per_1000_eligible",
+            "ci_upper": "purchases_per_1000_eligible"
+          },
+          "policy": "uplift",
+          "comparator": "recency"
+        },
+        {
+          "evidence_id": "pol:mens_email:30:uplift:random",
+          "population": "holdout_mens_email_control",
+          "metric": "incremental_purchases_per_1000_eligible",
+          "interval_method": "neyman_paired_normal",
+          "inference_status": "ok",
+          "fields": {
+            "budget_pct": 30,
+            "realized_send_pct": "29.997653683716564",
+            "send_count": 2557,
+            "n_eligible": 8524,
+            "n_email": 4262,
+            "n_control": 4262,
+            "confidence_level": "0.95",
+            "estimate": "-1.4077897700610043",
+            "ci_lower": "-4.316294252201888",
+            "ci_upper": "1.5007147120798794"
+          },
+          "units": {
+            "budget_pct": "percent",
+            "realized_send_pct": "percent",
+            "send_count": "customers",
+            "n_eligible": "customers",
+            "n_email": "customers",
+            "n_control": "customers",
+            "confidence_level": "fraction",
+            "estimate": "purchases_per_1000_eligible",
+            "ci_lower": "purchases_per_1000_eligible",
+            "ci_upper": "purchases_per_1000_eligible"
+          },
+          "policy": "uplift",
+          "comparator": "random"
+        },
+        {
+          "evidence_id": "pol:mens_email:30:recency:random",
+          "population": "holdout_mens_email_control",
+          "metric": "incremental_purchases_per_1000_eligible",
+          "interval_method": "neyman_paired_normal",
+          "inference_status": "ok",
+          "fields": {
+            "budget_pct": 30,
+            "realized_send_pct": "29.997653683716564",
+            "send_count": 2557,
+            "n_eligible": 8524,
+            "n_email": 4262,
+            "n_control": 4262,
+            "confidence_level": "0.95",
+            "estimate": "-1.6424213984045049",
+            "ci_lower": "-4.439059798485089",
+            "ci_upper": "1.1542170016760798"
+          },
+          "units": {
+            "budget_pct": "percent",
+            "realized_send_pct": "percent",
+            "send_count": "customers",
+            "n_eligible": "customers",
+            "n_email": "customers",
+            "n_control": "customers",
+            "confidence_level": "fraction",
+            "estimate": "purchases_per_1000_eligible",
+            "ci_lower": "purchases_per_1000_eligible",
+            "ci_upper": "purchases_per_1000_eligible"
+          },
+          "policy": "recency",
+          "comparator": "random"
+        }
+      ]
+    },
+    "40": {
+      "action": "option_random",
+      "rows": [
+        {
+          "evidence_id": "pol:mens_email:40:uplift:no_send",
+          "population": "holdout_mens_email_control",
+          "metric": "incremental_purchases_per_1000_eligible",
+          "interval_method": "neyman_paired_normal",
+          "inference_status": "ok",
+          "fields": {
+            "budget_pct": 40,
+            "realized_send_pct": "39.99296105114969",
+            "send_count": 3409,
+            "n_eligible": 8524,
+            "n_email": 4262,
+            "n_control": 4262,
+            "confidence_level": "0.95",
+            "estimate": "2.1116846550915067",
+            "ci_lower": "-0.8258294805675451",
+            "ci_upper": "5.049198790750558"
+          },
+          "units": {
+            "budget_pct": "percent",
+            "realized_send_pct": "percent",
+            "send_count": "customers",
+            "n_eligible": "customers",
+            "n_email": "customers",
+            "n_control": "customers",
+            "confidence_level": "fraction",
+            "estimate": "purchases_per_1000_eligible",
+            "ci_lower": "purchases_per_1000_eligible",
+            "ci_upper": "purchases_per_1000_eligible"
+          },
+          "policy": "uplift",
+          "comparator": "no_send"
+        },
+        {
+          "evidence_id": "pol:mens_email:40:recency:no_send",
+          "population": "holdout_mens_email_control",
+          "metric": "incremental_purchases_per_1000_eligible",
+          "interval_method": "neyman_paired_normal",
+          "inference_status": "ok",
+          "fields": {
+            "budget_pct": 40,
+            "realized_send_pct": "39.99296105114969",
+            "send_count": 3409,
+            "n_eligible": 8524,
+            "n_email": 4262,
+            "n_control": 4262,
+            "confidence_level": "0.95",
+            "estimate": "3.050211168465509",
+            "ci_lower": "-0.026213280503776214",
+            "ci_upper": "6.126635617434794"
+          },
+          "units": {
+            "budget_pct": "percent",
+            "realized_send_pct": "percent",
+            "send_count": "customers",
+            "n_eligible": "customers",
+            "n_email": "customers",
+            "n_control": "customers",
+            "confidence_level": "fraction",
+            "estimate": "purchases_per_1000_eligible",
+            "ci_lower": "purchases_per_1000_eligible",
+            "ci_upper": "purchases_per_1000_eligible"
+          },
+          "policy": "recency",
+          "comparator": "no_send"
+        },
+        {
+          "evidence_id": "pol:mens_email:40:random:no_send",
+          "population": "holdout_mens_email_control",
+          "metric": "incremental_purchases_per_1000_eligible",
+          "interval_method": "neyman_paired_normal",
+          "inference_status": "ok",
+          "fields": {
+            "budget_pct": 40,
+            "realized_send_pct": "39.99296105114969",
+            "send_count": 3409,
+            "n_eligible": 8524,
+            "n_email": 4262,
+            "n_control": 4262,
+            "confidence_level": "0.95",
+            "estimate": "4.692632566870014",
+            "ci_lower": "2.1799391330980575",
+            "ci_upper": "7.20532600064197"
+          },
+          "units": {
+            "budget_pct": "percent",
+            "realized_send_pct": "percent",
+            "send_count": "customers",
+            "n_eligible": "customers",
+            "n_email": "customers",
+            "n_control": "customers",
+            "confidence_level": "fraction",
+            "estimate": "purchases_per_1000_eligible",
+            "ci_lower": "purchases_per_1000_eligible",
+            "ci_upper": "purchases_per_1000_eligible"
+          },
+          "policy": "random",
+          "comparator": "no_send"
+        },
+        {
+          "evidence_id": "pol:mens_email:40:uplift:recency",
+          "population": "holdout_mens_email_control",
+          "metric": "incremental_purchases_per_1000_eligible",
+          "interval_method": "neyman_paired_normal",
+          "inference_status": "ok",
+          "fields": {
+            "budget_pct": 40,
+            "realized_send_pct": "39.99296105114969",
+            "send_count": 3409,
+            "n_eligible": 8524,
+            "n_email": 4262,
+            "n_control": 4262,
+            "confidence_level": "0.95",
+            "estimate": "-0.9385265133740027",
+            "ci_lower": "-3.5400941065431315",
+            "ci_upper": "1.6630410797951258"
+          },
+          "units": {
+            "budget_pct": "percent",
+            "realized_send_pct": "percent",
+            "send_count": "customers",
+            "n_eligible": "customers",
+            "n_email": "customers",
+            "n_control": "customers",
+            "confidence_level": "fraction",
+            "estimate": "purchases_per_1000_eligible",
+            "ci_lower": "purchases_per_1000_eligible",
+            "ci_upper": "purchases_per_1000_eligible"
+          },
+          "policy": "uplift",
+          "comparator": "recency"
+        },
+        {
+          "evidence_id": "pol:mens_email:40:uplift:random",
+          "population": "holdout_mens_email_control",
+          "metric": "incremental_purchases_per_1000_eligible",
+          "interval_method": "neyman_paired_normal",
+          "inference_status": "ok",
+          "fields": {
+            "budget_pct": 40,
+            "realized_send_pct": "39.99296105114969",
+            "send_count": 3409,
+            "n_eligible": 8524,
+            "n_email": 4262,
+            "n_control": 4262,
+            "confidence_level": "0.95",
+            "estimate": "-2.580947911778508",
+            "ci_lower": "-5.864544344449775",
+            "ci_upper": "0.7026485208927601"
+          },
+          "units": {
+            "budget_pct": "percent",
+            "realized_send_pct": "percent",
+            "send_count": "customers",
+            "n_eligible": "customers",
+            "n_email": "customers",
+            "n_control": "customers",
+            "confidence_level": "fraction",
+            "estimate": "purchases_per_1000_eligible",
+            "ci_lower": "purchases_per_1000_eligible",
+            "ci_upper": "purchases_per_1000_eligible"
+          },
+          "policy": "uplift",
+          "comparator": "random"
+        },
+        {
+          "evidence_id": "pol:mens_email:40:recency:random",
+          "population": "holdout_mens_email_control",
+          "metric": "incremental_purchases_per_1000_eligible",
+          "interval_method": "neyman_paired_normal",
+          "inference_status": "ok",
+          "fields": {
+            "budget_pct": 40,
+            "realized_send_pct": "39.99296105114969",
+            "send_count": 3409,
+            "n_eligible": 8524,
+            "n_email": 4262,
+            "n_control": 4262,
+            "confidence_level": "0.95",
+            "estimate": "-1.6424213984045049",
+            "ci_lower": "-4.513458825985466",
+            "ci_upper": "1.2286160291764556"
+          },
+          "units": {
+            "budget_pct": "percent",
+            "realized_send_pct": "percent",
+            "send_count": "customers",
+            "n_eligible": "customers",
+            "n_email": "customers",
+            "n_control": "customers",
+            "confidence_level": "fraction",
+            "estimate": "purchases_per_1000_eligible",
+            "ci_lower": "purchases_per_1000_eligible",
+            "ci_upper": "purchases_per_1000_eligible"
+          },
+          "policy": "recency",
+          "comparator": "random"
+        }
+      ]
+    },
+    "50": {
+      "action": "option_random",
+      "rows": [
+        {
+          "evidence_id": "pol:mens_email:50:uplift:no_send",
+          "population": "holdout_mens_email_control",
+          "metric": "incremental_purchases_per_1000_eligible",
+          "interval_method": "neyman_paired_normal",
+          "inference_status": "ok",
+          "fields": {
+            "budget_pct": 50,
+            "realized_send_pct": "50.0",
+            "send_count": 4262,
+            "n_eligible": 8524,
+            "n_email": 4262,
+            "n_control": 4262,
+            "confidence_level": "0.95",
+            "estimate": "3.988737681839513",
+            "ci_lower": "0.7796572412875967",
+            "ci_upper": "7.197818122391428"
+          },
+          "units": {
+            "budget_pct": "percent",
+            "realized_send_pct": "percent",
+            "send_count": "customers",
+            "n_eligible": "customers",
+            "n_email": "customers",
+            "n_control": "customers",
+            "confidence_level": "fraction",
+            "estimate": "purchases_per_1000_eligible",
+            "ci_lower": "purchases_per_1000_eligible",
+            "ci_upper": "purchases_per_1000_eligible"
+          },
+          "policy": "uplift",
+          "comparator": "no_send"
+        },
+        {
+          "evidence_id": "pol:mens_email:50:recency:no_send",
+          "population": "holdout_mens_email_control",
+          "metric": "incremental_purchases_per_1000_eligible",
+          "interval_method": "neyman_paired_normal",
+          "inference_status": "ok",
+          "fields": {
+            "budget_pct": 50,
+            "realized_send_pct": "50.0",
+            "send_count": 4262,
+            "n_eligible": 8524,
+            "n_email": 4262,
+            "n_control": 4262,
+            "confidence_level": "0.95",
+            "estimate": "4.2233693101830125",
+            "ci_lower": "0.9820113251467074",
+            "ci_upper": "7.464727295219316"
+          },
+          "units": {
+            "budget_pct": "percent",
+            "realized_send_pct": "percent",
+            "send_count": "customers",
+            "n_eligible": "customers",
+            "n_email": "customers",
+            "n_control": "customers",
+            "confidence_level": "fraction",
+            "estimate": "purchases_per_1000_eligible",
+            "ci_lower": "purchases_per_1000_eligible",
+            "ci_upper": "purchases_per_1000_eligible"
+          },
+          "policy": "recency",
+          "comparator": "no_send"
+        },
+        {
+          "evidence_id": "pol:mens_email:50:random:no_send",
+          "population": "holdout_mens_email_control",
+          "metric": "incremental_purchases_per_1000_eligible",
+          "interval_method": "neyman_paired_normal",
+          "inference_status": "ok",
+          "fields": {
+            "budget_pct": 50,
+            "realized_send_pct": "50.0",
+            "send_count": 4262,
+            "n_eligible": 8524,
+            "n_email": 4262,
+            "n_control": 4262,
+            "confidence_level": "0.95",
+            "estimate": "5.161895823557016",
+            "ci_lower": "2.4877025926905527",
+            "ci_upper": "7.8360890544234785"
+          },
+          "units": {
+            "budget_pct": "percent",
+            "realized_send_pct": "percent",
+            "send_count": "customers",
+            "n_eligible": "customers",
+            "n_email": "customers",
+            "n_control": "customers",
+            "confidence_level": "fraction",
+            "estimate": "purchases_per_1000_eligible",
+            "ci_lower": "purchases_per_1000_eligible",
+            "ci_upper": "purchases_per_1000_eligible"
+          },
+          "policy": "random",
+          "comparator": "no_send"
+        },
+        {
+          "evidence_id": "pol:mens_email:50:uplift:recency",
+          "population": "holdout_mens_email_control",
+          "metric": "incremental_purchases_per_1000_eligible",
+          "interval_method": "neyman_paired_normal",
+          "inference_status": "ok",
+          "fields": {
+            "budget_pct": 50,
+            "realized_send_pct": "50.0",
+            "send_count": 4262,
+            "n_eligible": 8524,
+            "n_email": 4262,
+            "n_control": 4262,
+            "confidence_level": "0.95",
+            "estimate": "-0.23463162834350068",
+            "ci_lower": "-2.8766815978540596",
+            "ci_upper": "2.407418341167058"
+          },
+          "units": {
+            "budget_pct": "percent",
+            "realized_send_pct": "percent",
+            "send_count": "customers",
+            "n_eligible": "customers",
+            "n_email": "customers",
+            "n_control": "customers",
+            "confidence_level": "fraction",
+            "estimate": "purchases_per_1000_eligible",
+            "ci_lower": "purchases_per_1000_eligible",
+            "ci_upper": "purchases_per_1000_eligible"
+          },
+          "policy": "uplift",
+          "comparator": "recency"
+        },
+        {
+          "evidence_id": "pol:mens_email:50:uplift:random",
+          "population": "holdout_mens_email_control",
+          "metric": "incremental_purchases_per_1000_eligible",
+          "interval_method": "neyman_paired_normal",
+          "inference_status": "ok",
+          "fields": {
+            "budget_pct": 50,
+            "realized_send_pct": "50.0",
+            "send_count": 4262,
+            "n_eligible": 8524,
+            "n_email": 4262,
+            "n_control": 4262,
+            "confidence_level": "0.95",
+            "estimate": "-1.1731581417175034",
+            "ci_lower": "-4.325250859370144",
+            "ci_upper": "1.978934575935138"
+          },
+          "units": {
+            "budget_pct": "percent",
+            "realized_send_pct": "percent",
+            "send_count": "customers",
+            "n_eligible": "customers",
+            "n_email": "customers",
+            "n_control": "customers",
+            "confidence_level": "fraction",
+            "estimate": "purchases_per_1000_eligible",
+            "ci_lower": "purchases_per_1000_eligible",
+            "ci_upper": "purchases_per_1000_eligible"
+          },
+          "policy": "uplift",
+          "comparator": "random"
+        },
+        {
+          "evidence_id": "pol:mens_email:50:recency:random",
+          "population": "holdout_mens_email_control",
+          "metric": "incremental_purchases_per_1000_eligible",
+          "interval_method": "neyman_paired_normal",
+          "inference_status": "ok",
+          "fields": {
+            "budget_pct": 50,
+            "realized_send_pct": "50.0",
+            "send_count": 4262,
+            "n_eligible": 8524,
+            "n_email": 4262,
+            "n_control": 4262,
+            "confidence_level": "0.95",
+            "estimate": "-0.9385265133740027",
+            "ci_lower": "-3.696844236689066",
+            "ci_upper": "1.8197912099410607"
+          },
+          "units": {
+            "budget_pct": "percent",
+            "realized_send_pct": "percent",
+            "send_count": "customers",
+            "n_eligible": "customers",
+            "n_email": "customers",
+            "n_control": "customers",
+            "confidence_level": "fraction",
+            "estimate": "purchases_per_1000_eligible",
+            "ci_lower": "purchases_per_1000_eligible",
+            "ci_upper": "purchases_per_1000_eligible"
+          },
+          "policy": "recency",
+          "comparator": "random"
+        }
+      ]
+    }
+  }
+}
+</script>
+<script>
+const data = JSON.parse(document.getElementById('evidence').textContent);
+const view = document.getElementById('view');
+const dialog = document.querySelector('dialog');
+document.getElementById('publisher').href = data.source;
+document.getElementById('fingerprint').textContent = data.fingerprint;
+document.querySelectorAll('[data-source]').forEach(btn => btn.onclick = () => dialog.showModal());
+document.getElementById('close').onclick = () => dialog.close();
+dialog.onclick = event => { if (event.target === dialog) {
+  const rect = dialog.getBoundingClientRect();
+  if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+}};
+const names = {uplift:'Uplift', recency:'Recency', random:'Random', no_send:'No send'};
+const formats = {ok:'Usable', sparse:'Sparse', unavailable:'Unavailable'};
+const count = n => Number(n).toLocaleString('en-US');
+const signed = n => (Number(n)>0 ? '+' : '') + Number(n).toFixed(3).replace('-', '−');
+const bounds = r => r.inference_status === 'unavailable' ? '—' : signed(r.fields.ci_lower)+' to '+signed(r.fields.ci_upper);
+const percent = n => (100*n).toFixed(3)+'%';
+const [men,women] = ['mens_email','womens_email'].map(name=>data.history.find(r=>r.campaign===name));
+const total = +men.n_control + +men.n_email + +women.n_email;
+let budget = 20;
+const next = (page,label) => '<button class="primary" data-page="'+page+'">'+label+' &nbsp; →</button>';
+
+function experiment(){
+  const groups = [
+    ['No email', men.conversions_control, men.n_control],
+    ['Men’s merchandise', men.conversions_email, men.n_email],
+    ['Women’s merchandise', women.conversions_email, women.n_email]
+  ];
+  const maximum = Math.max(...groups.map(([,k,n])=>k/n));
+  const bars = groups.map(([name,k,n])=>`
+    <div class="chart"><div class="line"><b>${name}</b><small>${k} buyers out of ${count(n)}</small><strong>${percent(k/n)}</strong></div>
+    <div class="track"><div class="bar" style="width:${k/n/maximum*100}%"></div></div></div>`).join('');
+  return `<div class="kicker">MineThatData &nbsp; / &nbsp; Randomized experiment &nbsp; · &nbsp; 2008</div>
+  <h1>Did email lead to more purchases?</h1>
+  <p class="intro">Kevin Hillstrom shared a retail test involving ${count(total)} customers. Each customer was randomly assigned to one of two merchandise emails or to receive no email. The retailer tracked purchases for two weeks.</p>
+  <div class="grid">
+    <section class="card"><h2>Who made a purchase?</h2><p class="sub">Share of customers who bought something in each group</p>${bars}
+    <p class="sub">The labels refer to the products advertised. The experiment measured whether a customer bought anything.</p></section>
+    <aside class="card note"><p class="kicker">What the experiment found</p>
+    <div class="number">+${(+men.estimate*10).toFixed(2)}</div>
+    <h2>extra buyers per 1,000</h2><p>That’s the estimated gain from assigning the men’s email compared with no email. The women’s email added about ${(+women.estimate*10).toFixed(2)} buyers per 1,000.</p>
+    <p>What if we can only reach one customer in five?</p>${next('budget','Try the send budget')}</aside>
+  </div>
+  <details><summary>Check the math and the 95% intervals</summary>
+  <p>Subtract the no-email purchase rate from each email rate using the original counts. Multiply by 100 for percentage points or by 1,000 for extra buyers per thousand.</p>
+  ${[men,women].map((r,i)=>`<p><b>${groups[i+1][0]}</b> &nbsp; ${signed(r.estimate)} percentage points, with a 95% interval from ${signed(r.ci_lower)} to ${signed(r.ci_upper)}. <code>${r.evidence_id}</code></p>`).join('')}
+  <p>Each Newcombe interval uses Wilson scores and the same control group. These two comparisons do not establish that one email beats the other.</p></details>`;
+}
+
+function comparisons(rows, paired=false){
+  return `<table><thead><tr><th scope="col">${paired?'First minus second':'Targeting'}</th><th scope="col">Estimate</th><th scope="col">95% range</th><th scope="col">Evidence</th></tr></thead>
+  <tbody>${rows.map(r=>`<tr><td>${names[r.policy]}${paired?' − '+names[r.comparator]:''}</td>
+  <td>${signed(r.fields.estimate)}</td><td>${bounds(r)}</td>
+  <td><span class="flag ${r.inference_status==='ok'?'':'warn'}">${formats[r.inference_status]}</span></td></tr>`).join('')}</tbody></table>`;
+}
+
+function targeting(page){
+  const {action,rows} = data.budgets[budget];
+  const measures = rows[0].fields;
+  const direct = rows.filter(r=>r.comparator!=='no_send');
+  const absolute = rows.filter(r=>r.comparator==='no_send');
+  const chosen = names[action.split('_')[1]];
+  const pause = action==='withhold_rollout';
+  const wins = action.startsWith('recommend_');
+  const advice = pause ? 'Hold off on rollout.' : wins ? 'Choose '+chosen+' targeting.' : 'Consider '+chosen.toLowerCase()+' targeting.';
+  const reason = pause ? 'No strategy has enough reliable evidence of more purchases than sending nothing. Collect more purchase data in a larger randomized test.' :
+    wins ? 'This strategy has positive, usable lower bounds against sending nothing and against both other strategies.' :
+    'This simple strategy has evidence of more purchases than sending nothing. The direct comparisons leave the best list unresolved.';
+  const random = absolute.find(r=>r.policy==='random');
+  const sparse = random.inference_status==='sparse';
+  const uplift = absolute.find(r=>r.policy==='uplift');
+  const example = 'For example, uplift would mean about '+Math.abs(uplift.fields.estimate * measures.n_eligible / 1000).toFixed(0)+
+    (uplift.fields.estimate>=0?' more':' fewer')+' buyers across the full audience. That is an estimate from the simulation.';
+  const context = `<div class="line budgetline"><div class="budgets" role="group" aria-label="Send limit">${Object.keys(data.budgets).map(p=>`<button data-budget="${p}" aria-pressed="${+p===budget}">${p}%</button>`).join('')}</div>
+    <div aria-live="polite"><strong>${count(measures.send_count)} sends</strong> of ${count(measures.n_eligible)} eligible · ${(+measures.realized_send_pct).toFixed(2)}% after rounding down</div></div>`;
+  const summary = `<aside class="card note" aria-live="polite"><p class="kicker">${budget}% send limit</p><h2>${advice}</h2><p>${reason}</p>
+  ${sparse?`<p>${budget===20?'Only two buyers in the no-email group contributed to the random estimate. ':''}The random estimate is too uncertain to support a decision.</p>`:''}
+  ${page==='budget'?next('decision','Read the decision'):next('budget','Compare budgets')}</aside>`;
+  if(page==='decision') return `<p class="kicker">Decision memo &nbsp; / &nbsp; Men’s email</p><h1>Should we roll this out?</h1>
+  ${context}<div class="grid"><section class="card"><h2>What supports the decision?</h2>
+  <p class="sub">Every strategy gets ${count(measures.send_count)} sends. Estimates count extra buyers per 1,000 eligible customers versus no email.</p>${comparisons(absolute)}
+  <p class="zero">To name a winner, we require a usable 95% range entirely above zero against no send and against each alternative. A simpler option can qualify against no send while the ranking remains uncertain.</p>
+  <p class="zero">This estimates purchases. A profit decision also needs margins and contact costs.</p></section>${summary}</div>
+  <details><summary>Trace the six comparisons to their source rows</summary><p>Each ID identifies one result in policy_results.csv. Each estimate is the first strategy minus its comparator, in purchases per 1,000 eligible customers.</p>
+  ${rows.map(r=>`<p><code>${r.evidence_id}</code><br>${signed(r.fields.estimate)} · ${bounds(r)} · ${formats[r.inference_status]}</p>`).join('')}</details>
+  <div class="next"><button id="save">Download decision memo ↓</button><button id="print">Print or save as PDF</button></div>`;
+  return `<p class="kicker">Targeting simulation &nbsp; / &nbsp; Men’s email</p><h1>Who should get the email?</h1>
+  <p class="intro">Pick a send limit. Each strategy selects the same number of customers from the same test audience. The estimates come from past randomized assignments.</p>
+  ${context}<div class="grid"><section class="card"><h2>Estimated gain over sending nothing</h2>
+  <p class="sub">Extra purchases per 1,000 eligible customers</p>${comparisons(absolute)}
+  <p class="zero">${example}</p>
+  <p class="zero"><b>Uplift</b> picks customers whose purchase probability the model expects to rise most with email. <b>Recency</b> picks recent buyers. <b>Random</b> draws a repeatable lottery.</p>
+  <p class="zero">If a range includes both negative and positive values, the email could have helped or hurt. Sparse results have too few contributing purchases to guide rollout.</p></section>${summary}</div>
+  <details open><summary>Which strategy performs better head to head?</summary><p>Positive favors the first strategy. Negative favors the second. Units are purchases per 1,000 eligible customers.</p>${comparisons(direct,true)}</details>
+  <details><summary>Why are only ${count(measures.n_eligible)} customers eligible?</summary>
+  <p>We chose the men’s campaign before comparing targeting results. We trained two purchase models using earlier shopping details on the development split, one for email and one for control. We saved the rankings before looking at test outcomes.</p>
+  <p>The test split contains ${count(measures.n_email)} men’s-email and ${count(measures.n_control)} control assignments. We compare purchases among selected people in each arm, weighting by the assignment probability of one half. The denominator includes everyone eligible. This assumes the original randomization still holds within the split.</p>
+  <p>The 95% ranges apply to each comparison separately, conditional on the fixed rankings. They omit uncertainty from training again or using a new audience.</p></details>`;
+}
+
+function render(page){
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.page===page));
+  view.innerHTML = page==='experiment' ? experiment() : targeting(page);
+  document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{
+    render(b.dataset.page);
+    window.scrollTo(0,0);
+    view.querySelector('h1').tabIndex=-1;
+    view.querySelector('h1').focus({preventScroll:true});
+  });
+  view.querySelectorAll('[data-budget]').forEach(b=>b.onclick=()=>{
+    budget=Number(b.dataset.budget);
+    render(page);
+    view.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+  });
+  if(page==='decision'){
+    document.getElementById('print').onclick=()=>window.print();
+    document.getElementById('save').onclick=()=>{
+      const memo = [
+        'Men’s email · '+budget+'% send limit',
+        count(measures.send_count)+' sends among '+count(measures.n_eligible)+' eligible customers',
+        advice, reason,
+        'Estimated additional purchases per 1,000 eligible customers. Each range is a pointwise 95% interval.',
+        ...rows.map(r=>names[r.policy]+' minus '+names[r.comparator]+': '+signed(r.fields.estimate)+
+          ' ['+bounds(r)+'] '+formats[r.inference_status]+' · '+r.evidence_id),
+        'Sparse bounds are diagnostic only. The rankings are fixed. Future audiences may respond differently.',
+        'Source: Kevin Hillstrom, MineThatData, March 20, 2008'
+      ].join('\n\n');
+      const file=new Blob([memo,'\n',data.source],{type:'text/plain;charset=utf-8'});
+      const link=document.createElement('a');
+      link.href=URL.createObjectURL(file);
+      link.download='campaign-'+budget+'.txt';
+      link.click();
+      setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+    };
+  }
+}
+render('experiment');
+</script>
+</body>
+</html>
