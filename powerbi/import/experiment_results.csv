@@ -1,0 +1,3 @@
+schema_version,evidence_id,campaign,reference_arm,population,metric,confidence_level,interval_method,n_email,n_control,conversions_email,conversions_control,conversion_rate_email,conversion_rate_control,estimate,ci_lower,ci_upper
+1,exp:mens_email:conversion_lift_pp,mens_email,control,full_experiment,conversion_lift_pp,0.95,newcombe_wilson_method_10,21307,21306,267,122,0.01253109306800582,0.005726086548390125,0.6805006519615695,0.5014344671481532,0.8640723396917827
+1,exp:womens_email:conversion_lift_pp,womens_email,control,full_experiment,conversion_lift_pp,0.95,newcombe_wilson_method_10,21387,21306,189,122,0.008837144059475383,0.005726086548390125,0.3111057511085258,0.15016571318770086,0.474547131367293

@@ -2,3 +2,14 @@
 __pycache__/
 data/raw/
 data/processed/
+.DS_Store
+.env
+.env.*
+*.pem
+*.key
+*.duckdb
+*.duckdb.wal
+hillstrom.csv
+policy_scores.csv
+*.pbix.tmp
+~$*.pbix

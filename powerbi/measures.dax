@@ -1,0 +1,98 @@
+// Paste this entire query in Power BI Desktop DAX query view.
+
+DEFINE
+
+    MEASURE 'experiment_results'[Experiment Row Ready] =
+        IF(COUNTROWS('experiment_results') = 1, 1, BLANK())
+
+    MEASURE 'experiment_results'[Email Conversions] =
+        IF([Experiment Row Ready] = 1, SELECTEDVALUE('experiment_results'[conversions_email]))
+
+    MEASURE 'experiment_results'[Email Assigned] =
+        IF([Experiment Row Ready] = 1, SELECTEDVALUE('experiment_results'[n_email]))
+
+    MEASURE 'experiment_results'[Control Conversions] =
+        IF([Experiment Row Ready] = 1, SELECTEDVALUE('experiment_results'[conversions_control]))
+
+    MEASURE 'experiment_results'[Control Assigned] =
+        IF([Experiment Row Ready] = 1, SELECTEDVALUE('experiment_results'[n_control]))
+
+    MEASURE 'experiment_results'[Email Purchase Rate] =
+        IF([Experiment Row Ready] = 1, SELECTEDVALUE('experiment_results'[conversion_rate_email]))
+
+    MEASURE 'experiment_results'[Control Purchase Rate] =
+        IF([Experiment Row Ready] = 1, SELECTEDVALUE('experiment_results'[conversion_rate_control]))
+
+    MEASURE 'experiment_results'[Conversion Lift PP] =
+        IF([Experiment Row Ready] = 1, SELECTEDVALUE('experiment_results'[estimate]))
+
+    MEASURE 'experiment_results'[Experiment Lower 95 PP] =
+        IF([Experiment Row Ready] = 1, SELECTEDVALUE('experiment_results'[ci_lower]))
+
+    MEASURE 'experiment_results'[Experiment Upper 95 PP] =
+        IF([Experiment Row Ready] = 1, SELECTEDVALUE('experiment_results'[ci_upper]))
+
+    MEASURE 'policy_results'[Effective Budget] =
+        IF(
+            SELECTEDVALUE('dim_campaign'[campaign]) = "mens_email",
+            SELECTEDVALUE('dim_budget'[budget_pct])
+        )
+
+    MEASURE 'policy_results'[Policy Row Ready] =
+        IF(
+            NOT ISBLANK([Effective Budget]) && COUNTROWS('policy_results') = 1,
+            1,
+            BLANK()
+        )
+
+    MEASURE 'policy_results'[Requested Budget] =
+        DIVIDE([Effective Budget], 100)
+
+    MEASURE 'policy_results'[Policy Estimate per 1000] =
+        IF([Policy Row Ready] = 1, SELECTEDVALUE('policy_results'[estimate]))
+
+    MEASURE 'policy_results'[Policy Lower 95 per 1000] =
+        IF([Policy Row Ready] = 1, SELECTEDVALUE('policy_results'[ci_lower]))
+
+    MEASURE 'policy_results'[Policy Upper 95 per 1000] =
+        IF([Policy Row Ready] = 1, SELECTEDVALUE('policy_results'[ci_upper]))
+
+    MEASURE 'policy_results'[Policy Inference Status] =
+        IF([Policy Row Ready] = 1, SELECTEDVALUE('policy_results'[inference_status]))
+
+    MEASURE 'policy_results'[Policy Row Eligible] =
+        IF([Policy Row Ready] = 1, SELECTEDVALUE('policy_results'[n_eligible]))
+
+    MEASURE 'policy_results'[Policy Row Sends] =
+        IF([Policy Row Ready] = 1, SELECTEDVALUE('policy_results'[send_count]))
+
+    MEASURE 'policy_results'[Policy Row Realized Percent] =
+        IF([Policy Row Ready] = 1, SELECTEDVALUE('policy_results'[realized_send_pct]))
+
+    // Cards read one reference row. Import validation requires common denominators
+    // and counts within budget. The uplift row is an anchor for counts only.
+
+    MEASURE 'policy_results'[Eligible Customers] =
+        CALCULATE(
+            [Policy Row Eligible],
+            'policy_results'[policy] = "uplift",
+            'policy_results'[comparator] = "no_send"
+        )
+
+    MEASURE 'policy_results'[Send Count] =
+        CALCULATE(
+            [Policy Row Sends],
+            'policy_results'[policy] = "uplift",
+            'policy_results'[comparator] = "no_send"
+        )
+
+    MEASURE 'policy_results'[Realized Budget] =
+        CALCULATE(
+            DIVIDE([Policy Row Realized Percent], 100),
+            'policy_results'[policy] = "uplift",
+            'policy_results'[comparator] = "no_send"
+        )
+
+
+EVALUATE
+    ROW("Measures defined", 23)

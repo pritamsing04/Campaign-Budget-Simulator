@@ -19,6 +19,14 @@ def main() -> None:
     ingest_parser.add_argument("--csv", type=Path, required=True)
     ingest_parser.add_argument("--seed", type=int, default=SEED)
     commands.add_parser("experiment", help="Analyze the full historical experiment")
+    commands.add_parser("policies", help="Evaluate the frozen men’s email targeting policies")
+    bi_parser = commands.add_parser("powerbi", help="Validate and prepare aggregate imports for Power BI")
+    bi_parser.add_argument("--export-dir", type=Path, help="Directory containing the canonical CSV exports")
+    memo_parser = commands.add_parser("memo", help="Write an evidence-backed campaign decision memo")
+    memo_parser.add_argument("--campaign", required=True)
+    memo_parser.add_argument("--budget", type=int, required=True)
+    memo_parser.add_argument("--provider", choices=("mock", "openai"), default="mock")
+    memo_parser.add_argument("--out", type=Path, required=True, help="Path for the Markdown memo")
     args = parser.parse_args()
 
     try:
@@ -26,6 +34,26 @@ def main() -> None:
             results = run_experiment()
             print(f"Wrote {len(results)} primary comparisons to exports/experiment_results.csv")
             print("See docs/experiment_readout.md and docs/experiment_eda.md")
+            return
+        if args.command == "policies":
+            from .policies import run_policies
+
+            results = run_policies()
+            print(f"Wrote {len(results)} policy comparisons to exports/policy_results.csv")
+            print("See docs/policy_readout.md and local data/processed/policy_scores.csv")
+            return
+        if args.command == "powerbi":
+            from .powerbi import EXPORT_DIR, prepare_powerbi
+
+            counts = prepare_powerbi(args.export_dir or EXPORT_DIR)
+            print(json.dumps(counts, indent=2))
+            print("See powerbi/import and powerbi/reconciliation.md")
+            return
+        if args.command == "memo":
+            from .memo import write_memo
+
+            json_path = write_memo(args.campaign, args.budget, args.provider, args.out)
+            print(f"Wrote {args.out} and {json_path}")
             return
         manifest = ingest(args.csv, args.seed)
     except (ValidationError, OSError, UnicodeError, duckdb.Error) as error:

@@ -1,0 +1,380 @@
+{
+  "schema_version": 1,
+  "provider": "mock",
+  "markdown_sha256": "4f2f76afcd37e877adea3084e7a70d9bf4cf8e6d4a912419c516989df359ea11",
+  "result": {
+    "campaign": "mens_email",
+    "budget_pct": 20,
+    "proposed_action": "withhold_rollout",
+    "historical": {
+      "evidence_id": "exp:mens_email:conversion_lift_pp",
+      "field_keys": [
+        "n_email",
+        "n_control",
+        "conversions_email",
+        "conversions_control",
+        "conversion_rate_email",
+        "conversion_rate_control",
+        "confidence_level",
+        "estimate",
+        "ci_lower",
+        "ci_upper"
+      ],
+      "effect_unit": "percentage_points",
+      "interpretation": "positive"
+    },
+    "comparisons": [
+      {
+        "evidence_id": "pol:mens_email:20:uplift:no_send",
+        "field_keys": [
+          "budget_pct",
+          "realized_send_pct",
+          "send_count",
+          "n_eligible",
+          "n_email",
+          "n_control",
+          "confidence_level",
+          "estimate",
+          "ci_lower",
+          "ci_upper"
+        ],
+        "effect_unit": "purchases_per_1000_eligible",
+        "interpretation": "spans_zero"
+      },
+      {
+        "evidence_id": "pol:mens_email:20:recency:no_send",
+        "field_keys": [
+          "budget_pct",
+          "realized_send_pct",
+          "send_count",
+          "n_eligible",
+          "n_email",
+          "n_control",
+          "confidence_level",
+          "estimate",
+          "ci_lower",
+          "ci_upper"
+        ],
+        "effect_unit": "purchases_per_1000_eligible",
+        "interpretation": "spans_zero"
+      },
+      {
+        "evidence_id": "pol:mens_email:20:random:no_send",
+        "field_keys": [
+          "budget_pct",
+          "realized_send_pct",
+          "send_count",
+          "n_eligible",
+          "n_email",
+          "n_control",
+          "confidence_level",
+          "estimate",
+          "ci_lower",
+          "ci_upper"
+        ],
+        "effect_unit": "purchases_per_1000_eligible",
+        "interpretation": "sparse"
+      },
+      {
+        "evidence_id": "pol:mens_email:20:uplift:recency",
+        "field_keys": [
+          "budget_pct",
+          "realized_send_pct",
+          "send_count",
+          "n_eligible",
+          "n_email",
+          "n_control",
+          "confidence_level",
+          "estimate",
+          "ci_lower",
+          "ci_upper"
+        ],
+        "effect_unit": "purchases_per_1000_eligible",
+        "interpretation": "spans_zero"
+      },
+      {
+        "evidence_id": "pol:mens_email:20:uplift:random",
+        "field_keys": [
+          "budget_pct",
+          "realized_send_pct",
+          "send_count",
+          "n_eligible",
+          "n_email",
+          "n_control",
+          "confidence_level",
+          "estimate",
+          "ci_lower",
+          "ci_upper"
+        ],
+        "effect_unit": "purchases_per_1000_eligible",
+        "interpretation": "spans_zero"
+      },
+      {
+        "evidence_id": "pol:mens_email:20:recency:random",
+        "field_keys": [
+          "budget_pct",
+          "realized_send_pct",
+          "send_count",
+          "n_eligible",
+          "n_email",
+          "n_control",
+          "confidence_level",
+          "estimate",
+          "ci_lower",
+          "ci_upper"
+        ],
+        "effect_unit": "purchases_per_1000_eligible",
+        "interpretation": "spans_zero"
+      }
+    ],
+    "limitations": [
+      "fixed_rankings",
+      "future_audience"
+    ]
+  },
+  "evidence_packet": {
+    "schema_version": 1,
+    "campaign": "mens_email",
+    "budget_pct": 20,
+    "sources": {
+      "experiment_results.csv": "7444839a929b53d61e4c308e849ff9bbf563a4182a6ff53d085f7c93ab072ede",
+      "policy_results.csv": "ba1a2aba446ad1d5ae90331d149e0900dc6d1e7d001a608974f1dd7aa7a11619"
+    },
+    "historical": {
+      "evidence_id": "exp:mens_email:conversion_lift_pp",
+      "population": "full_experiment",
+      "metric": "conversion_lift_pp",
+      "interval_method": "newcombe_wilson_method_10",
+      "inference_status": "ok",
+      "fields": {
+        "n_email": 21307,
+        "n_control": 21306,
+        "conversions_email": 267,
+        "conversions_control": 122,
+        "conversion_rate_email": "0.01253109306800582",
+        "conversion_rate_control": "0.005726086548390125",
+        "confidence_level": "0.95",
+        "estimate": "0.6805006519615695",
+        "ci_lower": "0.5014344671481532",
+        "ci_upper": "0.8640723396917827"
+      },
+      "units": {
+        "n_email": "customers",
+        "n_control": "customers",
+        "conversions_email": "customers",
+        "conversions_control": "customers",
+        "conversion_rate_email": "fraction",
+        "conversion_rate_control": "fraction",
+        "confidence_level": "fraction",
+        "estimate": "percentage_points",
+        "ci_lower": "percentage_points",
+        "ci_upper": "percentage_points"
+      }
+    },
+    "policies": [
+      {
+        "evidence_id": "pol:mens_email:20:uplift:no_send",
+        "population": "holdout_mens_email_control",
+        "metric": "incremental_purchases_per_1000_eligible",
+        "interval_method": "neyman_paired_normal",
+        "inference_status": "ok",
+        "fields": {
+          "budget_pct": 20,
+          "realized_send_pct": "19.99061473486626",
+          "send_count": 1704,
+          "n_eligible": 8524,
+          "n_email": 4262,
+          "n_control": 4262,
+          "confidence_level": "0.95",
+          "estimate": "1.6424213984045046",
+          "ci_lower": "-0.35979947771129395",
+          "ci_upper": "3.644642274520303"
+        },
+        "units": {
+          "budget_pct": "percent",
+          "realized_send_pct": "percent",
+          "send_count": "customers",
+          "n_eligible": "customers",
+          "n_email": "customers",
+          "n_control": "customers",
+          "confidence_level": "fraction",
+          "estimate": "purchases_per_1000_eligible",
+          "ci_lower": "purchases_per_1000_eligible",
+          "ci_upper": "purchases_per_1000_eligible"
+        },
+        "policy": "uplift",
+        "comparator": "no_send"
+      },
+      {
+        "evidence_id": "pol:mens_email:20:recency:no_send",
+        "population": "holdout_mens_email_control",
+        "metric": "incremental_purchases_per_1000_eligible",
+        "interval_method": "neyman_paired_normal",
+        "inference_status": "ok",
+        "fields": {
+          "budget_pct": 20,
+          "realized_send_pct": "19.99061473486626",
+          "send_count": 1704,
+          "n_eligible": 8524,
+          "n_email": 4262,
+          "n_control": 4262,
+          "confidence_level": "0.95",
+          "estimate": "1.6424213984045049",
+          "ci_lower": "-0.6535565701519582",
+          "ci_upper": "3.9383993669609683"
+        },
+        "units": {
+          "budget_pct": "percent",
+          "realized_send_pct": "percent",
+          "send_count": "customers",
+          "n_eligible": "customers",
+          "n_email": "customers",
+          "n_control": "customers",
+          "confidence_level": "fraction",
+          "estimate": "purchases_per_1000_eligible",
+          "ci_lower": "purchases_per_1000_eligible",
+          "ci_upper": "purchases_per_1000_eligible"
+        },
+        "policy": "recency",
+        "comparator": "no_send"
+      },
+      {
+        "evidence_id": "pol:mens_email:20:random:no_send",
+        "population": "holdout_mens_email_control",
+        "metric": "incremental_purchases_per_1000_eligible",
+        "interval_method": "neyman_paired_normal",
+        "inference_status": "sparse",
+        "fields": {
+          "budget_pct": 20,
+          "realized_send_pct": "19.99061473486626",
+          "send_count": 1704,
+          "n_eligible": 8524,
+          "n_email": 4262,
+          "n_control": 4262,
+          "confidence_level": "0.95",
+          "estimate": "2.8155795401220085",
+          "ci_lower": "0.9785853335170993",
+          "ci_upper": "4.652573746726918"
+        },
+        "units": {
+          "budget_pct": "percent",
+          "realized_send_pct": "percent",
+          "send_count": "customers",
+          "n_eligible": "customers",
+          "n_email": "customers",
+          "n_control": "customers",
+          "confidence_level": "fraction",
+          "estimate": "purchases_per_1000_eligible",
+          "ci_lower": "purchases_per_1000_eligible",
+          "ci_upper": "purchases_per_1000_eligible"
+        },
+        "policy": "random",
+        "comparator": "no_send"
+      },
+      {
+        "evidence_id": "pol:mens_email:20:uplift:recency",
+        "population": "holdout_mens_email_control",
+        "metric": "incremental_purchases_per_1000_eligible",
+        "interval_method": "neyman_paired_normal",
+        "inference_status": "ok",
+        "fields": {
+          "budget_pct": 20,
+          "realized_send_pct": "19.99061473486626",
+          "send_count": 1704,
+          "n_eligible": 8524,
+          "n_email": 4262,
+          "n_control": 4262,
+          "confidence_level": "0.95",
+          "estimate": "0.0",
+          "ci_lower": "-2.6816252407171577",
+          "ci_upper": "2.6816252407171577"
+        },
+        "units": {
+          "budget_pct": "percent",
+          "realized_send_pct": "percent",
+          "send_count": "customers",
+          "n_eligible": "customers",
+          "n_email": "customers",
+          "n_control": "customers",
+          "confidence_level": "fraction",
+          "estimate": "purchases_per_1000_eligible",
+          "ci_lower": "purchases_per_1000_eligible",
+          "ci_upper": "purchases_per_1000_eligible"
+        },
+        "policy": "uplift",
+        "comparator": "recency"
+      },
+      {
+        "evidence_id": "pol:mens_email:20:uplift:random",
+        "population": "holdout_mens_email_control",
+        "metric": "incremental_purchases_per_1000_eligible",
+        "interval_method": "neyman_paired_normal",
+        "inference_status": "ok",
+        "fields": {
+          "budget_pct": 20,
+          "realized_send_pct": "19.99061473486626",
+          "send_count": 1704,
+          "n_eligible": 8524,
+          "n_email": 4262,
+          "n_control": 4262,
+          "confidence_level": "0.95",
+          "estimate": "-1.1731581417175034",
+          "ci_lower": "-3.6497516551810496",
+          "ci_upper": "1.303435371746043"
+        },
+        "units": {
+          "budget_pct": "percent",
+          "realized_send_pct": "percent",
+          "send_count": "customers",
+          "n_eligible": "customers",
+          "n_email": "customers",
+          "n_control": "customers",
+          "confidence_level": "fraction",
+          "estimate": "purchases_per_1000_eligible",
+          "ci_lower": "purchases_per_1000_eligible",
+          "ci_upper": "purchases_per_1000_eligible"
+        },
+        "policy": "uplift",
+        "comparator": "random"
+      },
+      {
+        "evidence_id": "pol:mens_email:20:recency:random",
+        "population": "holdout_mens_email_control",
+        "metric": "incremental_purchases_per_1000_eligible",
+        "interval_method": "neyman_paired_normal",
+        "inference_status": "ok",
+        "fields": {
+          "budget_pct": 20,
+          "realized_send_pct": "19.99061473486626",
+          "send_count": 1704,
+          "n_eligible": 8524,
+          "n_email": 4262,
+          "n_control": 4262,
+          "confidence_level": "0.95",
+          "estimate": "-1.1731581417175034",
+          "ci_lower": "-3.6493909044974098",
+          "ci_upper": "1.3030746210624027"
+        },
+        "units": {
+          "budget_pct": "percent",
+          "realized_send_pct": "percent",
+          "send_count": "customers",
+          "n_eligible": "customers",
+          "n_email": "customers",
+          "n_control": "customers",
+          "confidence_level": "fraction",
+          "estimate": "purchases_per_1000_eligible",
+          "ci_lower": "purchases_per_1000_eligible",
+          "ci_upper": "purchases_per_1000_eligible"
+        },
+        "policy": "recency",
+        "comparator": "random"
+      }
+    ],
+    "methodology": {
+      "historical": "Randomized assignment to men’s email versus no email over the observed two-week window. The full experiment uses a pointwise Newcombe interval based on Wilson scores.",
+      "holdout": "Fixed, development-trained uplift and prespecified recency and random rankings. The men’s-email/control holdout uses inverse-probability weighted effects and paired Neyman normal intervals under the working exchangeability and split assumptions.",
+      "inference": "Intervals are pointwise. They do not give joint coverage across comparisons or budgets."
+    }
+  }
+}

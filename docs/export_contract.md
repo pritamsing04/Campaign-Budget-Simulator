@@ -40,3 +40,30 @@ One descriptive row per assigned arm, ordered by `arm` with supported values `co
 | `median_positive_spend` | Dollars, conditional on positive spend. Descriptive and blank if there are no positive values. |
 
 These exports are for the historical readout. The predeclared targeting workflow uses the separate Phase 1 development and holdout interfaces.
+
+## `exports/policy_results.csv`
+
+Generate with `python -m campaign_budget policies`. Version 1 has 30 rows, one for each campaign, budget, policy, and comparator. Rows are ordered by ascending budget, followed by `uplift`, `recency`, and `random` each versus `no_send`, then `uplift` versus `recency`, `uplift` versus `random`, and `recency` versus `random`. Fields appear in the order below.
+
+| Column | Type and supported values or unit |
+| --- | --- |
+| `schema_version` | Integer `1` |
+| `evidence_id` | Unique stable ID `pol:{campaign}:{budget_pct}:{policy}:{comparator}` |
+| `campaign` | `mens_email` |
+| `population` | `holdout_mens_email_control` |
+| `budget_pct` | Integer percentage 10, 20, 30, 40, or 50 |
+| `policy` | `uplift`, `recency`, or `random` |
+| `comparator` | `no_send`, `recency`, or `random` in the ordered comparisons above |
+| `metric` | `incremental_purchases_per_1000_eligible` |
+| `n_eligible`, `n_email`, `n_control` | Integer holdout counts. The same cohort and arm counts apply to all rows. |
+| `p_email` | Fraction `n_email / n_eligible` |
+| `send_count` | Integer floor of `n_eligible * budget_pct / 100` for the named policy. A targeting comparator uses the same count, and `no_send` uses zero. |
+| `realized_send_pct` | Percentage, `100 * send_count / n_eligible` |
+| `estimate` | Named policy minus comparator, in incremental purchases per 1,000 eligible customers. Positive favors the named policy. |
+| `ci_lower`, `ci_upper` | Pointwise bounds in the same units as `estimate`. Both blank only when `inference_status=unavailable`. |
+| `estimated_incremental_purchases` | Signed cohort purchase difference, `estimate * n_eligible / 1000`. Retain fractional and negative values. |
+| `confidence_level` | Fraction `0.95` |
+| `interval_method` | `neyman_paired_normal`; identical masks can yield a structural zero interval. |
+| `inference_status` | `ok`, `sparse`, or `unavailable` |
+
+A negative pairwise value means fewer estimated purchases under the named policy than under the comparator. For `sparse` rows, show the estimate and clearly distinguish the diagnostic bounds from interpretable intervals. For `unavailable` rows, show the estimate with no interval. The aggregate file contains no customer identifiers, scores, or masks. See the [policy methodology](policy_methodology.md) for the working design and status thresholds.
